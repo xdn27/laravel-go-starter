@@ -1,0 +1,14 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Selamat datang di {{config.App.Name}}</h1>
+<p>Halo {{.Name}}, administrator telah membuatkan akun {{config.App.Name}} untuk Anda. Klik tombol di bawah untuk membuat kata sandi dan mulai menggunakan akun Anda.</p>
+{{template "mail::button" (dict "Label" "Buat kata sandi" "URL" .URL)}}
+<p>Link ini berlaku selama 60 menit. Jika sudah kedaluwarsa, gunakan fitur "Lupa kata sandi" di halaman masuk.</p>
+{{end}}
+
+{{define "subcopy"}}{{template "mail::subcopy" (render "link" .URL)}}{{end}}
+
+{{define "link"}}Jika tombol tidak berfungsi, salin dan tempel link berikut ke browser Anda: <a href="{{.}}">{{.}}</a>{{end}}
+
+{{define "footer"}}{{template "mail::footer" (print "© " config.App.Name ". Hak cipta dilindungi.")}}{{end}}

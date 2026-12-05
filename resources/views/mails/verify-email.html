@@ -1,0 +1,14 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Verifikasi alamat email</h1>
+<p>Halo {{.Name}}, klik tombol di bawah untuk memverifikasi alamat email akun {{config.App.Name}} Anda.</p>
+{{template "mail::button" (dict "Label" "Verifikasi email" "URL" .URL)}}
+<p>Link ini berlaku selama 60 menit. Jika Anda tidak membuat akun, abaikan email ini.</p>
+{{end}}
+
+{{define "subcopy"}}{{template "mail::subcopy" (render "link" .URL)}}{{end}}
+
+{{define "link"}}Jika tombol tidak berfungsi, salin dan tempel link berikut ke browser Anda: <a href="{{.}}">{{.}}</a>{{end}}
+
+{{define "footer"}}{{template "mail::footer" (print "© " config.App.Name ". Hak cipta dilindungi.")}}{{end}}

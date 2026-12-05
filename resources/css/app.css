@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+:root {
+    color-scheme: light;
+
+    --canvas: #fdfdfc;
+    --surface: #ffffff;
+    --ink: #1b1b18;
+    --ink-strong: #000000;
+    --on-ink: #ffffff;
+    --muted: #706f6c;
+    --line: #19140035;
+    --line-soft: #19140015;
+    --brand: #f53003;
+
+    --success: #166534;
+    --success-soft: #f0fdf4;
+    --success-line: #bbf7d0;
+    --danger: #b91c1c;
+    --danger-solid: #dc2626;
+    --danger-soft: #fef2f2;
+    --danger-line: #fecaca;
+    --warning: #78350f;
+    --warning-soft: #fffbeb;
+    --warning-line: #fde68a;
+}
+
+.dark {
+    color-scheme: dark;
+
+    --canvas: #0a0a0a;
+    --surface: #161615;
+    --ink: #ededec;
+    --ink-strong: #ffffff;
+    --on-ink: #1b1b18;
+    --muted: #a1a09a;
+    --line: #3e3e3a;
+    --line-soft: #262624;
+    --brand: #ff4433;
+
+    --success: #86efac;
+    --success-soft: #052e16;
+    --success-line: #14532d;
+    --danger: #fca5a5;
+    --danger-solid: #dc2626;
+    --danger-soft: #2a0a0a;
+    --danger-line: #7f1d1d;
+    --warning: #fcd34d;
+    --warning-soft: #261a05;
+    --warning-line: #78350f;
+}
+
+@theme inline {
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-ink: var(--ink);
+    --color-ink-strong: var(--ink-strong);
+    --color-on-ink: var(--on-ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-line-soft: var(--line-soft);
+    --color-brand: var(--brand);
+
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-success-line: var(--success-line);
+    --color-danger: var(--danger);
+    --color-danger-solid: var(--danger-solid);
+    --color-danger-soft: var(--danger-soft);
+    --color-danger-line: var(--danger-line);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-warning-line: var(--warning-line);
+}
+
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [popover] > * {
+        animation: toast-in 150ms ease-out;
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        translate: 0 0.5rem;
+    }
+}

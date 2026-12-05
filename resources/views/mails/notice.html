@@ -1,0 +1,14 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>{{.Subject}}</h1>
+<p>Halo {{.Name}},</p>
+<p>{{.Body}}</p>
+{{if .ActionURL}}{{template "mail::button" (dict "Label" .ActionText "URL" .ActionURL)}}{{end}}
+{{end}}
+
+{{define "subcopy"}}{{if .ActionURL}}{{template "mail::subcopy" (render "link" .ActionURL)}}{{end}}{{end}}
+
+{{define "link"}}Jika tombol tidak berfungsi, salin dan tempel link berikut ke browser Anda: <a href="{{.}}">{{.}}</a>{{end}}
+
+{{define "footer"}}{{template "mail::footer" (print "© " config.App.Name ". Hak cipta dilindungi.")}}{{end}}

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    go:
+        name: Go (vet, format, tests)
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:18-alpine
+                env:
+                    POSTGRES_PASSWORD: postgres
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 2s
+                    --health-timeout 5s
+                    --health-retries 20
+        env:
+            # Tests never touch this database: each package migrates its own laravel_test_N copy beside it.
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/laravel
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-go@v6
+              with:
+                  go-version-file: go.mod
+            - name: Check formatting
+              run: |
+                  unformatted=$(gofmt -l .)
+                  if [ -n "$unformatted" ]; then
+                    echo "Run gofmt -w . on:"
+                    echo "$unformatted"
+                    exit 1
+                  fi
+            - run: go vet ./...
+            - run: go test ./...
+
+    frontend:
+        name: Frontend (types, lint, build)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - run: npm run types:check
+            - run: npm run check
+            - run: npm run build
+
+    docker:
+        name: Docker image builds
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - run: docker build --tag laravel-go-starter:ci .
