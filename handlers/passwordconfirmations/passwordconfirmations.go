@@ -2,13 +2,12 @@ package passwordconfirmations
 
 import (
 	"go.laravel.com/auth"
-	"go.laravel.com/date"
 	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/middleware"
+	"app/actions"
 	"app/rules"
 )
 
@@ -29,7 +28,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	r.Session().Put(middleware.PasswordConfirmedKey, date.Now(r).Unix())
+	actions.ConfirmPassword(r)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }

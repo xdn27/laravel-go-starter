@@ -2,17 +2,12 @@ package middleware
 
 import (
 	"net/http"
-	"time"
 
-	"go.laravel.com/date"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
-	"app/services"
 )
-
-// PasswordConfirmedKey holds the Unix time the user last confirmed their password.
-const PasswordConfirmedKey = "auth.password_confirmed_at"
 
 // intendedKey matches the key auth.RedirectIntended reads.
 const intendedKey = "url.intended"
@@ -22,7 +17,7 @@ const intendedKey = "url.intended"
 type RequirePassword struct{}
 
 func (RequirePassword) Handle(r *web.Request, next web.Next) *web.Response {
-	if PasswordRecentlyConfirmed(r) || !models.CurrentUser(r).HasPassword() {
+	if actions.PasswordRecentlyConfirmed(r) || !models.CurrentUser(r).HasPassword() {
 		return next(r)
 	}
 
@@ -39,13 +34,4 @@ func (RequirePassword) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 
 	return web.RedirectRoute("password.confirm")
-}
-
-func PasswordRecentlyConfirmed(r *web.Request) bool {
-	confirmedAt, ok := r.Session().Value[int64](PasswordConfirmedKey)
-	if !ok {
-		return false
-	}
-
-	return date.Now(r).Sub(time.Unix(confirmedAt, 0)) < services.From(r).PasswordTimeout
 }

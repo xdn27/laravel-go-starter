@@ -86,7 +86,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/email/verify/{id}/{hash}", verifiedemails.Show).Name("verification.verify").
 			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 
-		route.Prefix("/settings").Group(func(route *routing.Router) {
+		route.Prefix("/settings").Middleware(appmiddleware.ReadOnlyWhileImpersonating{}).Group(func(route *routing.Router) {
 			route.Get("/profile", profile.Edit).Name("profile.edit")
 			route.Put("/profile", profile.Update)
 			route.Delete("/profile", profile.Destroy)

@@ -29,10 +29,19 @@ func Impersonate(r *web.Request, target *models.User) error {
 	if err := auth.Login(r, target, false); err != nil {
 		return err
 	}
+	// The admin confirmed their own password, not the target's.
+	r.Session().Forget(PasswordConfirmedKey)
 	r.Session().Put(impersonatorIDKey, admin.ID)
 	r.Session().Put(impersonatorNameKey, admin.Name)
 
 	return nil
+}
+
+// Impersonating reports whether an admin is acting as the current user.
+func Impersonating(r *web.Request) bool {
+	_, ok := Impersonator(r)
+
+	return ok
 }
 
 // Impersonator returns the name of the admin behind the current login, if any.
@@ -52,7 +61,7 @@ func StopImpersonating(r *web.Request) (bool, error) {
 		return false, nil
 	}
 	target := models.CurrentUser(r)
-	r.Session().Forget(impersonatorIDKey, impersonatorNameKey)
+	r.Session().Forget(impersonatorIDKey, impersonatorNameKey, PasswordConfirmedKey)
 
 	admin, err := model.Query[models.User]().WhereNull("suspended_at").Find(r, adminID)
 	if errors.Is(err, sql.ErrNoRows) {

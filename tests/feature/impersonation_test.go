@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"net/url"
 	"testing"
 
 	"go.laravel.com/db"
@@ -69,4 +70,33 @@ func TestLeavingWithoutImpersonatingDoesNothing(t *testing.T) {
 	user := client.Create(factories.User)
 
 	client.ActingAs(&user).Delete("/impersonation").AssertRedirect("/dashboard")
+}
+
+func TestImpersonatorsCannotChangeTheUsersCredentials(t *testing.T) {
+	client := tests.New(t)
+	admin := userWithRole(t, client, models.AdminRole)
+	user := client.Create(factories.User, func(user *models.User) { user.Password = nil })
+
+	client.ActingAs(&admin).Post(userPath(user, "/impersonation"), nil).AssertAuthenticatedAs(&user)
+
+	client.Post("/settings/api-tokens", url.Values{"name": {"pintu belakang"}, "days": {"0"}}).AssertRedirect("/settings/profile")
+	client.Put("/settings/profile", url.Values{"name": {user.Name}, "email": {"admin@evil.test"}}).AssertRedirect("/settings/profile")
+	client.Put("/settings/password", url.Values{"password": {"password123"}, "password_confirmation": {"password123"}}).AssertRedirect("/settings/profile")
+	client.Post("/settings/two-factor", nil).AssertRedirect("/settings/profile")
+	client.Delete("/settings/profile").AssertRedirect("/settings/profile")
+
+	client.Get("/settings/profile").AssertOK()
+	client.AssertDatabaseCount("personal_access_tokens", 0)
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "email": user.Email, "password": nil, "two_factor_secret": nil})
+}
+
+func TestImpersonatingDoesNotInheritTheAdminsPasswordConfirmation(t *testing.T) {
+	client := tests.New(t)
+	admin := userWithRole(t, client, models.AdminRole)
+	user := client.Create(factories.User)
+
+	client.ActingAs(&admin).Post(userPath(user, "/impersonation"), nil)
+	client.Delete("/impersonation").AssertAuthenticatedAs(&admin)
+
+	client.Get(userPath(user, "/edit")).AssertRedirect("/confirm-password")
 }

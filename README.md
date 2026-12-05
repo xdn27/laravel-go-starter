@@ -207,6 +207,7 @@ Untuk menambah flag yang bisa diatur admin, definisikan dengan `feature.Define`,
 - **Header tambahan.** Laravel sudah mengirim `X-Frame-Options` dan `X-Content-Type-Options`. Starter kit ini menambahkan `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, dan HSTS (khusus HTTPS).
 - **Di balik load balancer**, isi `TRUSTED_PROXIES`. Tanpa itu, IP pengunjung, URL `https://`, dan HSTS tidak terdeteksi dengan benar.
 - **Ekspor CSV aman dari formula injection.** Sel yang diawali `=`, `+`, `-`, atau `@` diberi awalan `'`.
+- **Impersonate tidak bisa dipakai untuk membuat pintu belakang.** Selama masuk sebagai pengguna lain, `/settings` bersifat read-only, jadi admin tidak bisa mengganti email atau kata sandi, membuat token API, atau mengubah 2FA milik pengguna itu. Konfirmasi kata sandi admin juga tidak ikut terbawa.
 - **Upload foto profil dicek dari isi file**, bukan dari namanya. SVG ditolak karena bisa membawa script.
 
 ## Struktur
