@@ -7,8 +7,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/actions"
 	"app/rules"
+	"app/sudo"
 )
 
 type ConfirmPasswordForm struct {
@@ -28,7 +28,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	actions.ConfirmPassword(r)
+	sudo.Confirm(r)
 
 	return auth.RedirectIntendedRoute("dashboard")
 }

@@ -1,35 +1,6 @@
 package events
 
-import (
-	"fmt"
-	"strings"
-)
-
-type RoleCreated struct {
-	Role        string
-	Permissions []string
-}
-
-func (e RoleCreated) Activity() (string, string) {
-	return "role.created", fmt.Sprintf("Membuat role %s dengan permission: %s", e.Role, list(e.Permissions))
-}
-
-type RoleUpdated struct {
-	Role        string
-	Permissions []string
-}
-
-func (e RoleUpdated) Activity() (string, string) {
-	return "role.updated", fmt.Sprintf("Mengubah role %s, permission sekarang: %s", e.Role, list(e.Permissions))
-}
-
-type RoleDeleted struct {
-	Role string
-}
-
-func (e RoleDeleted) Activity() (string, string) {
-	return "role.deleted", "Menghapus role " + e.Role
-}
+import "fmt"
 
 type UserInvited struct {
 	User  string
@@ -91,25 +62,4 @@ type ImpersonationEnded struct {
 
 func (e ImpersonationEnded) Activity() (string, string) {
 	return "impersonation.ended", fmt.Sprintf("Selesai masuk sebagai %s (%s)", e.User, e.Email)
-}
-
-type FeatureToggled struct {
-	Feature string
-	Active  bool
-}
-
-func (e FeatureToggled) Activity() (string, string) {
-	if e.Active {
-		return "feature.activated", "Menyalakan fitur " + e.Feature
-	}
-
-	return "feature.deactivated", "Mematikan fitur " + e.Feature
-}
-
-func list(names []string) string {
-	if len(names) == 0 {
-		return "(tidak ada)"
-	}
-
-	return strings.Join(names, ", ")
 }

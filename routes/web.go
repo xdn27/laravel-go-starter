@@ -9,6 +9,8 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/access"
+	"app/features"
 	"app/handlers/activities"
 	"app/handlers/activityexports"
 	"app/handlers/apitokens"
@@ -38,8 +40,9 @@ import (
 	"app/handlers/users"
 	"app/handlers/verifiedemails"
 	"app/handlers/welcome"
-	appmiddleware "app/middleware"
+	"app/impersonation"
 	"app/models"
+	"app/sudo"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -49,7 +52,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/login", sessions.Create).Name("login")
 		route.Post("/login", sessions.Store)
 
-		route.Middleware(appmiddleware.OpenRegistration()).Group(func(route *routing.Router) {
+		route.Middleware(features.OpenRegistration()).Group(func(route *routing.Router) {
 			route.Get("/register", registrations.Create).Name("register")
 			route.Post("/register", registrations.Store)
 		})
@@ -86,7 +89,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/email/verify/{id}/{hash}", verifiedemails.Show).Name("verification.verify").
 			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 
-		route.Prefix("/settings").Middleware(appmiddleware.ReadOnlyWhileImpersonating{}).Group(func(route *routing.Router) {
+		route.Prefix("/settings").Middleware(impersonation.ReadOnly{}).Group(func(route *routing.Router) {
 			route.Get("/profile", profile.Edit).Name("profile.edit")
 			route.Put("/profile", profile.Update)
 			route.Delete("/profile", profile.Destroy)
@@ -100,13 +103,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/password", passwords.Update).Middleware(middleware.ThrottlePerMinute(6).WithBucket("password-update"))
 			route.Get("/sessions", browsersessions.Index).Name("sessions.index")
 			route.Delete("/sessions", othersessions.Destroy).Middleware(middleware.ThrottlePerMinute(6).WithBucket("other-sessions"))
-			route.Delete("/sessions/{session}", browsersessions.Destroy).Middleware(appmiddleware.RequirePassword{})
+			route.Delete("/sessions/{session}", browsersessions.Destroy).Middleware(sudo.Required{})
 
 			route.Get("/api-tokens", apitokens.Index).Name("api-tokens.index")
-			route.Post("/api-tokens", apitokens.Store).Middleware(appmiddleware.RequirePassword{})
+			route.Post("/api-tokens", apitokens.Store).Middleware(sudo.Required{})
 			route.Delete("/api-tokens/{token}", apitokens.Destroy)
 
-			route.Middleware(appmiddleware.RequirePassword{}).Prefix("/two-factor").Group(func(route *routing.Router) {
+			route.Middleware(sudo.Required{}).Prefix("/two-factor").Group(func(route *routing.Router) {
 				route.Get("", twofactor.Edit).Name("two-factor.edit")
 				route.Post("", twofactor.Store)
 				route.Delete("", twofactor.Destroy)
@@ -117,7 +120,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
-	route.Middleware(auth.Authenticate{}, appmiddleware.VerifiedEmail{}, appmiddleware.RequireTwoFactor{}).Group(func(route *routing.Router) {
+	route.Middleware(auth.Authenticate{}, access.VerifiedEmail{}, access.TwoFactorForAdmins{}).Group(func(route *routing.Router) {
 		route.Middleware(can(models.PermissionViewUsers)).Resource("users", routing.Resource{Index: users.Index})
 		route.Middleware(can(models.PermissionViewRoles)).Resource("roles", routing.Resource{Index: roles.Index})
 		route.Middleware(can(models.PermissionViewActivities)).Group(func(route *routing.Router) {
@@ -125,10 +128,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/activities/export", activityexports.Index).Name("activities.export")
 		})
 		route.Middleware(can(models.PermissionManageFeatures)).Resource("features", routing.Resource{Index: featureflags.Index})
-		route.Middleware(can(models.PermissionManageFeatures), appmiddleware.RequirePassword{}).
+		route.Middleware(can(models.PermissionManageFeatures), sudo.Required{}).
 			Resource("features", routing.Resource{Update: featureflags.Update})
 
-		route.Middleware(appmiddleware.RequirePassword{}).Group(func(route *routing.Router) {
+		route.Middleware(sudo.Required{}).Group(func(route *routing.Router) {
 			route.Middleware(can(models.PermissionCreateUsers)).Resource("users", routing.Resource{
 				Create: users.Create,
 				Store:  users.Store,
@@ -161,6 +164,6 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 }
 
-func can(permission string) appmiddleware.Permission {
-	return appmiddleware.Permission{Name: permission}
+func can(permission string) access.Permission {
+	return access.Permission{Name: permission}
 }

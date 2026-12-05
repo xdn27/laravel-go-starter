@@ -12,6 +12,7 @@ import (
 	"app/actions"
 	"app/database/factories"
 	"app/models"
+	"app/sudo"
 	"app/tests"
 )
 
@@ -170,7 +171,7 @@ func userWithRole(t *testing.T, client *laraveltest.Client, role string) models.
 }
 
 func confirmPassword(client *laraveltest.Client) {
-	client.WithSession(map[string]any{actions.PasswordConfirmedKey: date.Now(client.Context()).Unix()})
+	client.WithSession(map[string]any{sudo.ConfirmedAtKey: date.Now(client.Context()).Unix()})
 }
 
 func userWithPermissions(t *testing.T, client *laraveltest.Client, role string, permissions ...string) models.User {

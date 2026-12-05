@@ -6,12 +6,12 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
-	"app/actions"
+	"app/impersonation"
 	"app/models"
 )
 
 func Store(r *web.Request) *web.Response {
-	if _, impersonating := actions.Impersonator(r); impersonating {
+	if impersonation.Active(r) {
 		return web.Abort(403)
 	}
 
@@ -24,7 +24,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := actions.Impersonate(r, &target); err != nil {
+	if err := impersonation.Start(r, &target); err != nil {
 		return web.Fail(err)
 	}
 
@@ -34,7 +34,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	stopped, err := actions.StopImpersonating(r)
+	stopped, err := impersonation.Stop(r)
 	if err != nil {
 		return web.Fail(err)
 	}

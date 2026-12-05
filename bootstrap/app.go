@@ -14,19 +14,19 @@ import (
 	"go.laravel.com/notification"
 	"go.laravel.com/web"
 
-	"app/actions"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
 	"app/features"
+	"app/impersonation"
 	"app/jobs"
 	"app/listeners"
-	appmiddleware "app/middleware"
 	"app/models"
 	"app/notifications"
 	"app/resources"
 	"app/routes"
+	"app/security"
 	"app/services"
 )
 
@@ -48,7 +48,7 @@ func Options() laravel.Options {
 			if len(proxies) > 0 {
 				m.Proxies = proxies
 			}
-			m.Global.Append(appmiddleware.SecurityHeaders{})
+			m.Global.Append(security.Headers{})
 
 			m.Web.Append(auth.Session[models.User]{})
 
@@ -96,7 +96,7 @@ func registrationOpen(ctx context.Context) (bool, error) {
 }
 
 func impersonator(r *web.Request) any {
-	if name, ok := actions.Impersonator(r); ok {
+	if name, ok := impersonation.Impersonator(r); ok {
 		return name
 	}
 

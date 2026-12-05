@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/impersonation"
 	"app/models"
 	"app/rules"
 	"app/services"
@@ -71,7 +72,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	stopped, err := actions.StopImpersonating(r)
+	stopped, err := impersonation.Stop(r)
 	if err != nil {
 		return web.Fail(err)
 	}

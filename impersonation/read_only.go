@@ -1,21 +1,19 @@
-package middleware
+package impersonation
 
 import (
 	"net/http"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
-
-	"app/actions"
 )
 
-// ReadOnlyWhileImpersonating lets an impersonating admin look at the user's settings but not change
+// ReadOnly lets an impersonating admin look at the user's settings but not change
 // them. A new email, password, or API token would outlive the impersonation and hand the admin a
 // permanent way back into the account.
-type ReadOnlyWhileImpersonating struct{}
+type ReadOnly struct{}
 
-func (ReadOnlyWhileImpersonating) Handle(r *web.Request, next web.Next) *web.Response {
-	if r.Method == http.MethodGet || r.Method == http.MethodHead || !actions.Impersonating(r) {
+func (ReadOnly) Handle(r *web.Request, next web.Next) *web.Response {
+	if r.Method == http.MethodGet || r.Method == http.MethodHead || !Active(r) {
 		return next(r)
 	}
 

@@ -216,17 +216,24 @@ Untuk menambah flag yang bisa diatur admin, definisikan dengan `feature.Define`,
 |---|---|
 | `handlers/` | Satu paket per resource (`users`, `roles`, `suspensions`, `impersonations`, `apitokens`, …) |
 | `models/` | Model beserta policy-nya (`HasPermission`, `UpdateUser`, `ImpersonateUser`, …) |
-| `actions/` | Operasi domain: login + 2FA, impersonate, token API, avatar, permission, email auth |
+| `actions/` | Operasi domain, satu file per domain: login + 2FA, token API, avatar, permission, email |
 | `twofactor/` | TOTP, kode pemulihan, dan kode QR |
 | `notifications/` | Notifikasi dan kanal lonceng |
-| `features/` | Feature flags |
+| `features/` | Feature flags dan middleware `features.OpenRegistration()` |
 | `rules/` | Aturan validasi dengan pesan berbahasa Indonesia |
-| `events/`, `listeners/` | Event admin dan listener yang mencatat log aktivitas |
+| `events/`, `listeners/` | Event admin per domain (`users.go`, `roles.go`, `features.go`) dan listener yang mencatat log aktivitas |
 | `mails/`, `resources/views/mails/` | Email reset kata sandi, undangan, verifikasi, dan notifikasi |
-| `middleware/` | `Permission`, `RequirePassword`, `RequireTwoFactor`, `VerifiedEmail`, `SecurityHeaders`, `OpenRegistration` |
+| `access/` | Siapa boleh masuk area admin: `access.Permission`, `access.VerifiedEmail`, `access.TwoFactorForAdmins` |
+| `sudo/` | Konfirmasi kata sandi sebelum aksi sensitif: `sudo.Required{}`, `sudo.Confirm` |
+| `impersonation/` | Masuk sebagai pengguna lain: `impersonation.Start`, `Stop`, dan `ReadOnly{}` untuk `/settings` |
+| `security/` | `security.Headers{}`: CSP dengan nonce dan header keamanan lain |
 | `resources/js/components/` | `Button`, `Table`, `Alert`, `Avatar`, `ConfirmDialog`, `Toaster`, `OneTimeCodeField`, … |
 | `resources/js/layouts/` | `AppLayout`, `AuthLayout`, `SettingsLayout` |
 | `resources/css/app.css` | Token tema (`ink`, `muted`, `line`, `surface`, …) untuk mode terang & gelap |
+
+Tidak ada folder `middleware/`. Sesuai [panduan framework](https://laravel.com/go/docs/structure), setiap middleware tinggal di paket fitur pemiliknya, sehingga route terbaca seperti `sudo.Required{}` atau `access.Permission{...}`. Paket bernama `middleware` juga akan bentrok dengan `go.laravel.com/middleware`.
+
+Saat menambah domain bisnis (misalnya pesanan), sebar kodenya per jenis seperti yang sudah ada: `models/order.go` (model + policy), `handlers/orders/`, `actions/orders.go`, `events/orders.go`, `notifications/orders.go`, dan `tests/feature/orders_test.go`. Buat paket domain sendiri hanya untuk logika yang berdiri tanpa HTTP, seperti `twofactor/`.
 
 ### Tema
 

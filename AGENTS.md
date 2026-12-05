@@ -11,7 +11,9 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
 - `commands/` — Console commands and scheduled tasks.
 - `jobs/` — Queued jobs.
-- `events/` & `listeners/` — Application events and listeners.
+- `events/` & `listeners/` — Application events (one file per domain) and listeners.
+- `actions/` — Reusable domain operations, one file per domain.
+- Feature packages that own their session state and middleware: `access/` (admin-area access rules), `sudo/` (password confirmation), `impersonation/`, `security/` (response headers), `features/` (feature flags), `twofactor/` (TOTP, no HTTP). There is no `middleware/` package: put new middleware in the package of the feature it belongs to.
 - `database/` — Migrations, seeders, and factories.
 - `resources/js/pages/` — Inertia React page components.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
